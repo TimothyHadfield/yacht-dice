@@ -1,7 +1,7 @@
 # Yacht: progress
 
 ## START HERE
-Built 2026-12-15 in the new-games wave by one builder. **Live, build 2** (Settings shows "Build 2"); code commit `99c2fce`.
+Built 2026-12-15 in the new-games wave by one builder, then checked the same evening by a second builder who did not build it. **Live, build 3** (Settings shows "Build 3"); code commit `12c1f95`.
 
 - Live: https://timothyhadfield.github.io/yacht-dice/ (repo TimothyHadfield/yacht-dice, Pages from main / root)
 - Tim's intent: `direction.md`. Rules sources: `docs/rules-check.md`. Solver and computers (method, sources, results): `docs/ai-strength.md`.
@@ -33,13 +33,27 @@ Published figure: only Yatzy, 248.63 (Larsson and Sjöberg, KTH 2012). Ours is 0
 - `node tests/challenge-ui.mjs http://127.0.0.1:<port>/`: all ok (WebKit 393 px full run, Chromium 1280 px short run), against a local server.
 - phone-view (WebKit 393×659 and 1440×900), local and live: no console errors, no failed requests, no sideways or page scroll on the game screen. Screens looked at: setup, solo game, vs computers, 6-player real-dice Yatzy, results, Odds, Settings, laptop game and Odds.
 
+## Independent check (2026-12-15, second builder, on the LIVE site by scripted taps)
+Driver: a Playwright script outside the repo (WebKit 393×659 unless said). Every score and total was recomputed by the script's own scorer from the dice on screen.
+- **Solo, whole games, all three rule sets** (build 2): every row scored once; every row score, running total and the Yatzy bonus line matched; the advice never named a filled row and filled rows showed no advice; results "points given up" = sum of the costs shown at each decision (Yacht 26.4 vs 26.50, Yatzy 95.4 vs 95.40, Generala 25.6 vs 25.60, differences are display rounding); the dice-luck line adds up.
+- **Real dice**: Yacht 2 players and Yatzy 6 players, whole games by the keypad. One tap on "Real dice" from the first screen opens the keypad. Undo while typing, the backspace key, Undo after scoring a wrong row (turn and dice come back, nothing double-counted), a reload half-way with two dice typed (same sheet, same player, same two dice), all fine. All six players' points given up matched. 6 players at 393 px: headers 12 px, totals 14.5 px bold, nothing clipped, no page scroll.
+- **Bug found and fixed (build 3)**: Undo on the third roll of a real-dice turn cleared the right-most die (a held one), not the die typed last, and dropped the holds. `engine.mjs` now keeps `s.ent`, the order the dice were typed in for the roll. Test in `tests/engine.test.mjs`, seen failing first.
+- **Pass-and-play** 3 players (Yacht) and 4 players (Generala), whole games: turn order right every turn; the player to move is named in the top bar and their column is highlighted.
+- **Against 2 Perfect computers** (Generala, normal speed, whole game): order You, Ava, Ben every round; "Ava is playing…" under the dice and her column highlighted. Measured on screen: dice rest 850 ms (median) before a hold or pick, held dice show 630 ms before the reroll, the chosen row is highlighted 910 ms (minimum 820) before it is scored.
+- **Yatzy table (4 MB)**: with the download slowed 5 s the advice line says "Loading the solver…" and the game stays playable; advice appears by itself. With the download blocked it says "The solver table did not load." with a Try again button (works once unblocked); the results say "1 choice not checked". A Perfect computer with no table plays on and a toast says "Perfect is playing as Medium for now." Nothing hangs.
+- **PWA**: `tests/pwa-check.json` added; `node tools/pwa-check.mjs` 18/18 (WebKit): offline reload and cold open, an offline game against the Perfect computer, the "New version" pill mid-game, auto-update at a safe point.
+- **On live build 3** (after the push): the 2-player real-dice game again, with the Undo fix seen working (third roll typed 6-1-4-5-5 with dice 4 and 5 held, Undo left 6-1-_-5-5 with both still held). `node tests/challenge-ui.mjs https://timothyhadfield.github.io/yacht-dice/`: all ok (WebKit 393 full run, Chromium 1280 short run), including "quit = one abort, one loss" and "page closed and the save gone = abort". After one finished game the Hub's My stats chip showed a "Yacht" row linking to `/yacht-dice/?stats`, and that link opened the Stats panel. Laptop pass (Chromium 1440×900): a solo Yacht game, a 6-player real-dice Yatzy game and a 3-player pass-and-play game, same checks, all fine.
+- **Rules**: every scoring row compared with at least two more sources per rule set (two Scandinavian ones for Yatzy); see `docs/rules-check.md`, "Second check". Yatzy matches on every row. Open points for Tim are below.
+
 ## NOT verified
 - A real iPhone (only Safari's engine headless). Home-screen install, sound, haptics.
-- `node tools/pwa-check.mjs` was not run (no `tests/pwa-check.json` yet), so offline play and the update prompt are untested.
+- Yatzy advice offline: `data/yatzy.bin` is not in the offline copy. Offline, the page says the table did not load (seen with the request blocked); whether a table fetched once stays available offline afterwards was not tested.
 - The win-chance side: Perfect maximises its own score, not its chance to win. Nothing measured with 3+ players or against people.
-- The 1938 book behind the Yacht rules was not read, only the Wikipedia account. Heled (2020) on two-player Generala was not read.
-- The exact rules of the KTH Yatzy thesis (so the 0.19 gap is explained only as "likely").
-- Pass-and-play with 4 to 6 on-screen players was looked at only in real-dice mode.
+- The 1938 Yacht book page itself (the scan is lending-locked; only search highlights were seen). Heled (2020) was read for its rules page only.
+- The exact rules of the 2012 KTH Yatzy thesis (so the 0.19 gap is explained only as "likely").
+- Pass-and-play with 5 or 6 on-screen players (3 and 4 were played through; 6 only in real-dice mode).
+- `npm test` in full was not re-run for build 3 (only `tests/engine.test.mjs`, 10 pass; the solver and rules files are unchanged).
+- Undo in real-dice mode after the last row of a game (it reopens a game that is already in the game log) was not tried.
 
 ## Decisions waiting for Tim (defaults are in place)
 1. Site name "Yacht" (repo `yacht-dice`).
@@ -49,6 +63,9 @@ Published figure: only Yatzy, 248.63 (Larsson and Sjöberg, KTH 2012). Ours is 0
 5. Advice is on by default (off in challenge games).
 6. Short row names when 3 or more play ("3 of a kind", "Small str.") and P1..P6 for unnamed players when 4 or more play.
 7. Icon colours (navy with two dice).
+8. Yacht, Four of a Kind: the site scores the four matching dice (Wikipedia, dice-play.com). The 1938 book (search highlight) and the Hoyle books score all five dice. Kept as it is. Changing it means re-solving and re-measuring Yacht.
+9. Generala scores 50 on the site; two of four sources read say 60 (50 as a variant). Kept at 50.
+10. Generala: Spanish Wikipedia also counts 3-4-5-6-1 as a straight. The site does not (already choice 3's family).
 
 ## Cut
 - Online friend rooms (`_online`), a daily game, a coach/tutorial. Nothing of these is started.
@@ -66,6 +83,9 @@ Published figure: only Yatzy, 248.63 (Larsson and Sjöberg, KTH 2012). Ours is 0
 - Node's test runner prints the "spec" format by default: anything that parses test output must pass `--test-reporter=tap`.
 - The Yatzy solve takes about 2 minutes and one process; check free memory first.
 - Undo in real-dice mode takes its snapshot before the decision is logged; keep that order or "points given up" double-counts.
+- Real dice: `s.ent` (the dice typed for this roll, in order) must be cleared wherever a roll starts (`rerollReal`, `score`). Games saved by build 2 have no `ent`; `backDie` falls back to the old rule for them.
+- With 3+ players the sheet shows short row names ("Large str.") while the advice line uses the full name ("Large Straight"): a test that matches the two must know both.
+- `tests/pwa-check.json`: its "safe" step quits the game, because mid-game is never a safe moment to reload here.
 
 ## Rejected
 - (none yet)
