@@ -272,11 +272,11 @@ function renderGame() {
   if (sel != null && (!ready || s.sheets[p][sel] != null)) sel = null;
   const advCol = adv || (!s.over && settings.advice && !isChal());
   // ---- the sheet
-  const rowsN = rules.cats.length + 2 + (rules.bonus ? 1 : 0);
-  let h = `<div class="hd lab"></div>` + s.names.map((n, i) => `<div class="hd ${i === p && !s.over ? "cur" : ""}"><span>${esc(s.n === 1 ? "Score" : n)}</span></div>`).join("") + (advCol ? `<div class="hd adv">Exp. final <button class="q" data-pop="Your expected final score if you take that row now and play perfectly afterwards. The red number is how far it is below the best play." aria-label="What is this?" style="margin-left:5px">?</button></div>` : "");
+  const rowsN = rules.cats.length + 2 + (rules.bonus ? 1 : 0), tight = s.n >= 4 || (s.n === 3 && innerWidth < 380), hn = (n) => (tight && /^Player \d$/.test(n) ? "P" + n.slice(-1) : n);
+  let h = `<div class="hd lab"></div>` + s.names.map((n, i) => `<div class="hd ${i === p && !s.over ? "cur" : ""}"><span>${esc(s.n === 1 ? "Score" : hn(n))}</span></div>`).join("") + (advCol ? (tight ? `<div class="hd adv tap" data-pop="How many points of expected final score that row gives up against the best play right now. 0 is the best play.">Cost</div>` : `<div class="hd adv">${s.n >= 3 ? "Exp." : "Exp. final"} <button class="q" data-pop="Your expected final score if you take that row now and play perfectly afterwards. The red number is how far it is below the best play." aria-label="What is this?" style="margin-left:5px">?</button></div>`) : "");
   rules.cats.forEach((cat, c) => {
     const openRow = human && ready && s.sheets[p][c] == null && !busy, cls = (sel === c ? " sel" : "") + (openRow ? " open" : ""), at = openRow ? ` data-act="cat" data-c="${c}"` : "";
-    h += `<div class="lab${cls}"${at} title="${esc(cat.how || "Total of the " + cat.name.toLowerCase() + " showing.")}"><span>${cat.name}</span></div>`;
+    h += `<div class="lab${cls}"${at} title="${esc(cat.how || "Total of the " + cat.name.toLowerCase() + " showing.")}"><span>${tight || s.n >= 3 ? cat.short : cat.name}</span></div>`;
     for (let i = 0; i < s.n; i++) {
       const val = s.sheets[i][c], mine = i === p && !s.over;
       if (val != null) h += `<div class="${mine ? "cur" : ""}${val === 0 ? " zero" : ""}">${val}</div>`;
@@ -285,7 +285,7 @@ function renderGame() {
     }
     if (advCol) { const x = a && s.sheets[p][c] == null ? a.byCat[c] : null; h += `<div class="adv${cls}"${at}>${x ? `<span class="ev">${f1(a.base + x.ev)}</span>${costTag(a.best - x.ev)}` : ""}</div>`; }
     if (c === 5 && rules.bonus) {
-      h += `<div class="lab sub"><span>Bonus at ${rules.bonus.at}</span></div>` + t.map((x) => `<div class="sub">${x.bonus ? "<b>+" + x.bonus + "</b>" : x.upper + "/" + rules.bonus.at}</div>`).join("") + (advCol ? `<div class="sub"></div>` : "");
+      h += `<div class="lab sub"><span>${tight ? "Bonus " : "Bonus at "}${rules.bonus.at}</span></div>` + t.map((x) => `<div class="sub">${x.bonus ? "<b>+" + x.bonus + "</b>" : x.upper + "/" + rules.bonus.at}</div>`).join("") + (advCol ? `<div class="sub"></div>` : "");
     }
   });
   h += `<div class="lab tot"><span>Total</span></div>` + t.map((x) => `<div class="tot ${s.n > 1 && x.total === top && top > 0 ? "lead" : ""}">${x.total}</div>`).join("") + (advCol ? `<div class="tot"></div>` : "");
@@ -317,7 +317,6 @@ function renderGame() {
     actions = rollBtn + scoreBtn;
   }
   const who = s.over ? "Game over" : s.n === 1 ? (s.roll ? `Roll ${s.roll} of 3` : s.real ? "Enter your five dice" : "Your roll") : `${esc(s.names[p])}${s.roll ? ` · roll ${s.roll} of 3` : s.real && human ? ": enter the dice" : ""}`;
-  const tight = s.n >= 4 || (s.n === 3 && innerWidth < 380);
   v.innerHTML = `<div class="game${s.real ? " real" : ""}">
     <div class="topbar"><span class="rnd"><b>${rules.name}</b>${Math.min(s.round, rules.turns)}/${rules.turns}</span><span class="phase">${who}</span><span id="chalMark">${isChal() ? Profile.markHTML("g") : ""}</span>
       ${s.real ? `<button class="undo-btn" data-act="undo" ${(G.undo && G.undo.length) || s.dice.some((d) => d) ? "" : "disabled"}>Undo</button>` : ""}<button class="q" data-act="rules" aria-label="Rules">?</button></div>
@@ -340,7 +339,7 @@ function renderPlay() { if (G) renderGame(); else { logSync(); renderSetup(); } 
 // ------------------------------------------------------------------ odds
 const CHECK = {
   yacht: "No published figure found to compare with.",
-  yatzy: "One published figure: 248.63 (Larsson and Sjöberg, KTH, 2012). Ours is 0.19 lower; see ? for why that may be.",
+  yatzy: "One published figure: 248.63 (Larsson and Sjöberg, KTH, 2012). Ours is 248.44 with the strict rules and 248.64 if four the same may be scored as Two Pairs; see ?.",
   generala: "No published figure found to compare with.",
 };
 function renderOdds() {
@@ -418,9 +417,9 @@ function openSolverHelp() {
     <p>A solo game is fully described between turns by which rows are filled${" "}and, in Yatzy, the points so far towards the bonus. Working backwards from a full sheet, every such position gets its exact expected future score: each of the 252 different rolls, each of the 462 different keeps, each row. Nothing is simulated.</p>
     <p>The page then shows, for your dice, the expected final score of every keep and every row.</p>
     <h4>Checks</h4>
-    <ul><li>End positions worked out by hand (one row left) match to 9 decimals.</li><li>A separate brute-force search over ordered dice matches on small end games, including the Yatzy bonus and Generala's first-roll extras.</li><li>The Perfect computer's measured average matches the solver's figure within sampling error.</li></ul>
+    <ul><li>End positions worked out by hand (one row left) match to 9 decimals.</li><li>A separate brute-force search over ordered dice matches on small end games, including the Yatzy bonus and Generala's first-roll extras.</li><li>The Perfect computer's average over 10,000 played games is within 2 standard errors of the solver's figure in all three rule sets.</li><li>Every scoring rule was broken on purpose, one at a time, to confirm a test catches it.</li></ul>
     <h4>Published figures</h4>
-    <p>Yatzy: a KTH thesis (Larsson and Sjöberg, <i>Optimal Yatzy</i>, 2012) reports 248.63. This solver gets 248.44 with the rules in ?. The thesis's exact scoring rules were not available to check, so the 0.19 gap is not explained. Yacht and Generala: no published figure found.</p>
+    <p>Yatzy: a KTH thesis (Larsson and Sjöberg, <i>Optimal Yatzy</i>, 2012) reports 248.63. This solver gets 248.44 with the rules in ?. The thesis's exact scoring rules were not available to check. Solving three looser readings of the rules gave 248.47 (five the same counts as a Full House), 248.64 (four the same counts as Two Pairs) and 248.67 (both). The second is within 0.01 of the thesis, so the gap is most likely that one rule; this is not proven. Yacht and Generala: no published figure found.</p>
     <p class="small muted">The Yatzy table is stored to 1/128 of a point to keep the download at 4 MB.</p>`);
 }
 function openKeeps() { const a = adviceNow(); if (!a) return; openSheet(`<div class="row"><h3 class="grow">Keeps</h3><button class="btn small" data-act="close">Close</button></div><p class="small muted">Expected final score, and how far each is below the best play. Tap one to hold those dice.</p>${keepsHTML(a, 40)}`); }

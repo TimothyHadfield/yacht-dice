@@ -15,9 +15,9 @@ export const RULE_SETS = {
     id: "yacht", name: "Yacht", turns: 12, bonus: null, firstRoll: false, five: "Yacht",
     cats: UPPER.concat([
       { id: "full", name: "Full House", short: "Full House", upper: 0, how: "Three of one number and two of another: total of all five dice." },
-      { id: "four", name: "Four of a Kind", short: "Four of a Kind", upper: 0, how: "At least four the same: total of those four dice." },
-      { id: "little", name: "Little Straight", short: "Little Straight", upper: 0, how: "1-2-3-4-5 scores 30." },
-      { id: "big", name: "Big Straight", short: "Big Straight", upper: 0, how: "2-3-4-5-6 scores 30." },
+      { id: "four", name: "Four of a Kind", short: "4 of a kind", upper: 0, how: "At least four the same: total of those four dice." },
+      { id: "little", name: "Little Straight", short: "Little str.", upper: 0, how: "1-2-3-4-5 scores 30." },
+      { id: "big", name: "Big Straight", short: "Big str.", upper: 0, how: "2-3-4-5-6 scores 30." },
       { id: "choice", name: "Choice", short: "Choice", upper: 0, how: "Any dice: total of all five." },
       { id: "yacht", name: "Yacht", short: "Yacht", upper: 0, how: "All five the same scores 50." },
     ]),
@@ -40,10 +40,10 @@ export const RULE_SETS = {
     cats: UPPER.concat([
       { id: "pair", name: "One Pair", short: "One Pair", upper: 0, how: "Two the same: total of those two (the highest pair you have)." },
       { id: "twopair", name: "Two Pairs", short: "Two Pairs", upper: 0, how: "Two different pairs: total of those four dice." },
-      { id: "three", name: "Three of a Kind", short: "Three of a Kind", upper: 0, how: "Three the same: total of those three." },
-      { id: "four", name: "Four of a Kind", short: "Four of a Kind", upper: 0, how: "Four the same: total of those four." },
-      { id: "small", name: "Small Straight", short: "Small Straight", upper: 0, how: "1-2-3-4-5 scores 15." },
-      { id: "large", name: "Large Straight", short: "Large Straight", upper: 0, how: "2-3-4-5-6 scores 20." },
+      { id: "three", name: "Three of a Kind", short: "3 of a kind", upper: 0, how: "Three the same: total of those three." },
+      { id: "four", name: "Four of a Kind", short: "4 of a kind", upper: 0, how: "Four the same: total of those four." },
+      { id: "small", name: "Small Straight", short: "Small str.", upper: 0, how: "1-2-3-4-5 scores 15." },
+      { id: "large", name: "Large Straight", short: "Large str.", upper: 0, how: "2-3-4-5-6 scores 20." },
       { id: "full", name: "Full House", short: "Full House", upper: 0, how: "Three of one number and two of another: total of all five." },
       { id: "chance", name: "Chance", short: "Chance", upper: 0, how: "Any dice: total of all five." },
       { id: "yatzy", name: "Yatzy", short: "Yatzy", upper: 0, how: "All five the same scores 50." },
@@ -70,7 +70,7 @@ export const RULE_SETS = {
     cats: UPPER.concat([
       { id: "straight", name: "Straight", short: "Straight", upper: 0, how: "1-2-3-4-5 or 2-3-4-5-6 scores 20, or 25 straight off the first roll." },
       { id: "full", name: "Full House", short: "Full House", upper: 0, how: "Three of one number and two of another scores 30, or 35 off the first roll." },
-      { id: "four", name: "Four of a Kind", short: "Four of a Kind", upper: 0, how: "Four the same scores 40, or 45 off the first roll." },
+      { id: "four", name: "Four of a Kind", short: "4 of a kind", upper: 0, how: "Four the same scores 40, or 45 off the first roll." },
       { id: "generala", name: "Generala", short: "Generala", upper: 0, how: "All five the same scores 50. Off the first roll it wins a game between players outright." },
     ]),
     score(ci, dice, first) {
