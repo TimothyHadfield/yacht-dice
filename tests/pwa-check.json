@@ -1,0 +1,10 @@
+{
+  "repo": "yacht-dice",
+  "ready": "!!(window.YachtApp && document.querySelector('#v-play [data-act=play], #v-play .game'))",
+  "play": [
+    "(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)), q = (s) => document.querySelector(s), A = window.YachtApp; A.settings.rules = 'yacht'; A.settings.people = 1; A.settings.computers = 1; A.settings.level = 'perfect'; if (!A.G) { const b = q('#v-play [data-act=play]'); if (b) b.click(); } for (let i = 0; i < 200; i++) { const s = A.G && A.G.s; if (s && s.kinds[s.turn] === 'human' && !A.busy) break; await w(100); } window.__n = A.G.s.hist.length; q('[data-act=roll]').click(); for (let i = 0; i < 100 && (A.busy || A.G.s.roll < 1); i++) await w(100); q('.sheet .lab.open').click(); await w(50); q('[data-act=score]').click(); })()"
+  ],
+  "played": "(() => { const A = window.YachtApp, s = A.G && A.G.s; return !!(s && s.hist.length >= window.__n + 2 && s.hist.at(-1).p === 1 && A.sol('yacht').V); })()",
+  "safe": "(() => { document.querySelector('#tabs [data-tab=settings]').click(); const b = document.querySelector('#v-settings [data-act=quit]'); if (b) b.click(); })()",
+  "debug": "JSON.stringify((() => { const A = window.YachtApp, s = A.G && A.G.s; return s ? { turn: s.turn, roll: s.roll, hist: s.hist.length, before: window.__n, table: A.sol('yacht').state, busy: A.busy } : null; })())"
+}

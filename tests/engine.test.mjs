@@ -42,6 +42,25 @@ test("real dice: five faces make a roll, held dice stay through a reroll, the la
   E.score(s, 9); assert.equal(s.sheets[0][9], 16, "four fours in Four of a Kind");
   assert.throws(() => E.enterDie(s, 7), /1 to 6/);
 });
+test("real dice: taking back a die on the third roll removes the last die typed, never a held one, and the held dice stay held", () => {
+  // seen on the live site (build 2): dice 4 and 5 held through two rerolls, third roll typed, Undo cleared die 5 (a held die)
+  const s = E.newGame({ rules: "yacht", seats: [{ name: "A" }, { name: "B" }], real: true });
+  [6, 5, 3, 2, 1].forEach((f) => E.enterDie(s, f));
+  E.toggleKeep(s, 3); E.toggleKeep(s, 4); E.rerollReal(s); [4, 1, 4].forEach((f) => E.enterDie(s, f)); assert.equal(s.roll, 2);
+  E.rerollReal(s); [4, 1, 6].forEach((f) => E.enterDie(s, f)); assert.equal(s.roll, 3); assert.deepEqual(s.dice, [4, 1, 6, 2, 1]);
+  E.backDie(s);
+  assert.deepEqual(s.dice, [4, 1, 0, 2, 1], "the 6 typed last is the one taken back");
+  assert.equal(s.roll, 2); assert.deepEqual(s.keep, [false, false, false, true, true], "the two held dice are still held");
+  E.backDie(s); assert.deepEqual(s.dice, [4, 0, 0, 2, 1], "and then the one typed before it");
+  E.enterDie(s, 5); E.enterDie(s, 5); assert.equal(s.roll, 3); assert.deepEqual(s.dice, [4, 5, 5, 2, 1]);
+  // on the second roll, letting go of a held die does not make it "the last die typed"
+  const t = E.newGame({ rules: "yacht", seats: [{ name: "A" }], real: true });
+  [1, 2, 3, 4, 5].forEach((f) => E.enterDie(t, f)); E.toggleKeep(t, 4); E.rerollReal(t); [6, 6, 6, 2].forEach((f) => E.enterDie(t, f)); assert.equal(t.roll, 2);
+  E.toggleKeep(t, 4); E.backDie(t); assert.deepEqual(t.dice, [6, 6, 6, 0, 5]); assert.equal(t.roll, 1);
+  // a game saved by build 2 has no entry list: the old behaviour still works
+  const u = E.newGame({ rules: "yacht", seats: [{ name: "A" }], real: true }); [1, 2, 3].forEach((f) => E.enterDie(u, f)); delete u.ent;
+  E.backDie(u); assert.deepEqual(u.dice, [1, 2, 0, 0, 0]);
+});
 test("Generala: five the same off the first roll ends a game between players at once; not solo, not after rerolling", () => {
   const g = (n) => E.newGame({ rules: "generala", seats: Array.from({ length: n }, (_, i) => ({ name: "P" + i })) });
   let s = g(2); E.roll(s, seq([3, 3, 3, 3, 3])); E.score(s, 9);

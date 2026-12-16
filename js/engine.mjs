@@ -33,15 +33,20 @@ export function enterDie(s, face) {
   if (s.over || !s.real || s.roll >= 3 && diceReady(s)) throw new Error("Nothing to enter");
   const i = s.dice.indexOf(0); if (i < 0) throw new Error("All five are in");
   if (!(face >= 1 && face <= 6)) throw new Error("A die shows 1 to 6");
-  s.dice[i] = face;
+  s.dice[i] = face; (s.ent || (s.ent = [])).push(i);   // ent = the dice typed for this roll, in order
   if (s.dice.every((d) => d >= 1)) { s.roll++; if (s.roll === 3) s.keep = [false, false, false, false, false]; }
   return s;
 }
 // take back the last die entered for this roll
 export function backDie(s) {
   if (s.over || !s.real) return s;
-  const full = s.dice.every((d) => d >= 1);
-  let i = -1; for (let j = 4; j >= 0; j--) if (s.dice[j] && !(s.keep[j] && (!full || s.roll < 3))) { i = j; break; }
+  const full = s.dice.every((d) => d >= 1), ent = s.ent || [];
+  let i = -1;
+  if (ent.length && s.dice[ent[ent.length - 1]]) {
+    i = ent.pop();
+    // the third roll let go of the held dice; taking a die back returns to the second roll, so hold again every die not typed in this roll
+    if (full && s.roll === 3) s.keep = s.dice.map((_, j) => j !== i && !ent.includes(j));
+  } else for (let j = 4; j >= 0; j--) if (s.dice[j] && !(s.keep[j] && (!full || s.roll < 3))) { i = j; break; }   // a game saved before ent existed
   if (i < 0) return s;
   if (full) s.roll--;
   s.dice[i] = 0; return s;
@@ -50,6 +55,7 @@ export function backDie(s) {
 export function rerollReal(s) {
   if (s.over || !s.real || !diceReady(s) || s.roll >= 3 || s.keep.every((k) => k)) throw new Error("No roll left");
   for (let i = 0; i < 5; i++) if (!s.keep[i]) s.dice[i] = 0;
+  s.ent = [];
   return s;
 }
 
@@ -62,7 +68,7 @@ export function score(s, c) {
   s.hist.push({ p, c, pts, dice: s.dice.slice().sort(), roll: s.roll, round: s.round });
   // Generala: all five the same off the first roll wins a game between players at once
   const instant = R.firstRoll && s.n > 1 && s.roll === 1 && R.cats[c].id === "generala" && pts > 0;
-  s.roll = 0; s.keep = [false, false, false, false, false]; s.last = s.dice.slice(); s.dice = [0, 0, 0, 0, 0];
+  s.roll = 0; s.keep = [false, false, false, false, false]; s.last = s.dice.slice(); s.dice = [0, 0, 0, 0, 0]; s.ent = [];
   if (instant) { s.over = true; s.instant = p; s.winners = [p]; return s; }
   s.turn = (p + 1) % s.n; if (s.turn === 0) s.round++;
   if (s.sheets.every((sh) => sh.every((v) => v != null))) {
