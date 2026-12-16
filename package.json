@@ -1,0 +1,1 @@
+{ "name": "yacht-dice", "private": true, "type": "module", "scripts": { "test": "node --test tests/rules.test.mjs tests/solver.test.mjs tests/engine.test.mjs", "solve": "node tools/solve.mjs all", "levels": "node tools/measure-levels.mjs", "pwa": "node tools/pwa-check.mjs" } }
