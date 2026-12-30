@@ -15,6 +15,7 @@ Built 2026-12-15 in the new-games wave by one builder, then checked the same eve
 - **Real dice** (table mode): one tap from the first screen. Thumb keypad of six dice to enter a roll, same advice, tap a row to score, Undo, totals for all players.
 - **After a game**: points given up against perfect play, dice luck, and the three worst decisions (humans only).
 - **Game log + challenge games** via the `_profile` kit (game id `yacht-dice`).
+- **2026-12-30: profile kit 2.4.1** (build 5): the phone's Back closes My stats and Rules instead of leaving the site (`Profile.backStep` in `openSheet`/`closeSheet`). Games between friends aren't wired here, so that part of the kit stays off.
 - **2026-12-30: game-pwa kit 1.5.0** (build 4): the "New version" check no longer fires on a deploy that didn't happen. A newer server date is only a hint now; the live files must really differ (`js/pwa.js`, `sw.js`, `tools/pwa-check.mjs` copied unchanged).
 - PWA kit (offline, update prompt), sound and motion kit, house look.
 
