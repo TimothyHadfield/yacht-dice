@@ -236,7 +236,7 @@ function renderSetup() {
   const v = $("#v-play"), people = settings.people, maxC = 6 - people, comps = Math.min(settings.computers, maxC);
   const names = people > 1 ? `<div class="names ${people > 4 ? "many" : ""}">${Array.from({ length: people }, (_, i) => `<input class="txt" data-name="${i}" maxlength="12" placeholder="Player ${i + 1}" value="${esc(settings.names[i] || "")}" aria-label="Name of player ${i + 1}">`).join("")}</div>` : "";
   v.innerHTML = `<div class="setup">
-    <div class="hero"><div class="hero-dice"><span class="hd" id="hd1"></span><span class="hd" id="hd2"></span></div><h1>Yacht</h1></div>
+    <div class="hero"><a class="hub" href="../" aria-label="All games"><img src="icon.svg" alt=""></a><div class="hero-dice"><span class="hd" id="hd1"></span><span class="hd" id="hd2"></span></div><h1>Yacht</h1></div>
     <div class="lbl-row"><span class="label">Rules</span><button class="q" data-act="rules" aria-label="Rules">?</button></div>
     <div class="seg" id="ruleSeg">${RULE_IDS.map((id) => `<button data-rules="${id}" aria-pressed="${settings.rules === id}">${RULE_SETS[id].name}</button>`).join("")}</div>
     <div class="set-grid">
@@ -318,7 +318,7 @@ function renderGame() {
   }
   const who = s.over ? "Game over" : s.n === 1 ? (s.roll ? `Roll ${s.roll} of 3` : s.real ? "Enter your five dice" : "Your roll") : `${esc(s.names[p])}${s.roll ? ` · roll ${s.roll} of 3` : s.real && human ? ": enter the dice" : ""}`;
   v.innerHTML = `<div class="game${s.real ? " real" : ""}">
-    <div class="topbar"><span class="rnd"><b>${rules.name}</b>${Math.min(s.round, rules.turns)}/${rules.turns}</span><span class="phase">${who}</span><span id="chalMark">${isChal() ? Profile.markHTML("g") : ""}</span>
+    <div class="topbar"><a class="hub" href="../" aria-label="All games"><img src="icon.svg" alt=""></a><span class="rnd"><b>${rules.name}</b>${Math.min(s.round, rules.turns)}/${rules.turns}</span><span class="phase">${who}</span><span id="chalMark">${isChal() ? Profile.markHTML("g") : ""}</span>
       ${s.real ? `<button class="undo-btn" data-act="undo" ${(G.undo && G.undo.length) || s.dice.some((d) => d) ? "" : "disabled"}>Undo</button>` : ""}<button class="q" data-act="rules" aria-label="Rules">?</button></div>
     <div class="sheetwrap"><div class="sheet${advCol ? "" : " noadv"}${tight ? " tight" : ""}" style="--n:${s.n};--rows:${rowsN}">${h}</div></div>
     <div class="advice"><div class="l1">${l1}</div><div class="l2">${l2}</div>${allBtn}</div>
