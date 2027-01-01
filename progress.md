@@ -3,6 +3,7 @@
 ## START HERE
 Built 2026-12-15 in the new-games wave by one builder, then checked the same evening by a second builder who did not build it. **Live, build 3** (Settings shows "Build 3"); code commit `12c1f95`.
 
+- **2027-01-01, build 9:** kits only, files swapped: profile 2.5.2, fx 1.0.4. Nothing in the game changed.
 - Live: https://timothyhadfield.github.io/yacht-dice/ (repo TimothyHadfield/yacht-dice, Pages from main / root)
 - Tim's intent: `direction.md`. Rules sources: `docs/rules-check.md`. Solver and computers (method, sources, results): `docs/ai-strength.md`.
 - The point of the site: the solo game is **solved exactly**, so every keep and every row shows its expected final score.

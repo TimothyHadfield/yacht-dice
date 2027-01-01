@@ -15,3 +15,5 @@
 - PWA check config added, 18/18. Challenge check and the Hub's My stats link run against the live site.
 - Rules: every row compared with two or more further sources per rule set; written into `docs/rules-check.md`. Yatzy matches everywhere. Yacht Four of a Kind (four dice or all five) and Generala 50 or 60 are real splits between sources: left as built, listed for Tim.
 - No names, level names, looks or rule choices were changed.
+
+## 2027-01-01: kit rollout, build 9 (builder): profile 2.5.2 and fx 1.0.4 swapped in; 38 unit tests pass, page and My stats open without errors at 393 and 1440 (headless).
